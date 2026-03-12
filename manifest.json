@@ -1,0 +1,12 @@
+{
+  "name": "BCT-MIX",
+  "short_name": "BCT-MIX",
+  "description": "Video + audio merge & master",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07111e",
+  "theme_color": "#07111e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

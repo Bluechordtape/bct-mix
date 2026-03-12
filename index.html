@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111e">
+<title>BCT-MIX</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07111e;
+  --surface: #0d1b2a;
+  --surface2: #111f30;
+  --border: rgba(255,255,255,0.07);
+  --primary: #1a3aff;
+  --primary-dim: rgba(26,58,255,0.15);
+  --text: #e0e8f0;
+  --text-dim: rgba(224,232,240,0.45);
+  --danger: #ff3a3a;
+  --success: #1aff6e;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.logo span { color: var(--text-dim); }
+
+.tagline {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Drop zones */
+.drop-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.drop-zone {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  min-height: 100px;
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-dim);
+}
+
+.drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.drop-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.drop-filename {
+  font-size: 11px;
+  color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Preview */
+#preview-wrap {
+  display: none;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+#preview-wrap video {
+  width: 100%;
+  max-height: 340px;
+  display: block;
+  background: #000;
+}
+
+/* Mixer */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.mix-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.mix-row:last-child { margin-bottom: 0; }
+
+.mix-track-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  width: 48px;
+  flex-shrink: 0;
+}
+
+.mix-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface2);
+  outline: none;
+  cursor: pointer;
+}
+
+.mix-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+}
+
+.mix-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  width: 36px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Platform */
+.platform-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.platform-btn {
+  padding: 7px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.platform-btn:hover { border-color: var(--primary); color: var(--text); }
+.platform-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.platform-desc {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* Export */
+.export-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-export {
+  padding: 11px 28px;
+  border-radius: 4px;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: opacity 0.15s;
+}
+
+.btn-export:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-export:hover:not(:disabled) { opacity: 0.85; }
+
+.export-status {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.export-status.error { color: var(--danger); }
+
+.progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+  display: none;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+#dl-link {
+  display: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  border: 1px solid var(--success);
+  padding: 7px 16px;
+  border-radius: 4px;
+}
+
+#dl-link:hover { background: rgba(26,255,110,0.08); }
+
+@media (max-width: 600px) {
+  .drop-row { grid-template-columns: 1fr; }
+  .export-row { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">BCT<span>-</span>MIX</div>
+  <div class="tagline">video + audio merge & master</div>
+</header>
+
+<main>
+  <!-- Drop zones -->
+  <div class="drop-row">
+    <div class="drop-zone" id="dz-video">
+      <input type="file" id="file-video" accept="video/*">
+      <div class="drop-label">Video</div>
+      <div class="drop-sub" id="video-sub">MP4, MOV, WebM</div>
+    </div>
+    <div class="drop-zone" id="dz-audio">
+      <input type="file" id="file-audio" accept="audio/*">
+      <div class="drop-label">Music</div>
+      <div class="drop-sub" id="audio-sub">MP3, WAV, FLAC, AAC</div>
+    </div>
+  </div>
+
+  <!-- Preview -->
+  <div id="preview-wrap">
+    <video id="preview-video" controls playsinline></video>
+  </div>
+
+  <!-- Mixer -->
+  <div class="panel">
+    <div class="section-label">Mix</div>
+    <div class="mix-row">
+      <div class="mix-track-name">Video</div>
+      <input type="range" class="mix-slider" id="slider-video" min="0" max="100" value="30">
+      <div class="mix-pct" id="pct-video">30%</div>
+    </div>
+    <div class="mix-row">
+      <div class="mix-track-name">Music</div>
+      <input type="range" class="mix-slider" id="slider-music" min="0" max="100" value="100">
+      <div class="mix-pct" id="pct-music">100%</div>
+    </div>
+  </div>
+
+  <!-- Platform -->
+  <div class="panel">
+    <div class="section-label">Platform</div>
+    <div class="platform-row">
+      <button class="platform-btn active" data-platform="youtube">YouTube</button>
+      <button class="platform-btn" data-platform="instagram">Instagram</button>
+      <button class="platform-btn" data-platform="flat">Flat</button>
+    </div>
+    <div class="platform-desc" id="platform-desc">
+      -14 LUFS · 4:1 compression · 192k AAC
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="panel">
+    <div class="section-label">Export</div>
+    <div class="export-row">
+      <button class="btn-export" id="btn-export" disabled>Export MP4</button>
+      <div class="export-status" id="export-status">Load a video to begin</div>
+      <a id="dl-link" download="bct-mix.mp4">↓ Download MP4</a>
+    </div>
+    <div class="progress-bar" id="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+// ─── FFmpeg imports ───────────────────────────────────────────────────────────
+import { FFmpeg } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.7/dist/esm/index.js';
+import { fetchFile, toBlobURL } from 'https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js';
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let videoFile = null, audioFile = null;
+let platform = 'youtube';
+let ffmpegLoaded = false;
+const ff = new FFmpeg();
+
+const PLATFORMS = {
+  youtube:   { lufs: -14, ratio: 4.0,  knee: 8,  attack: 0.003, release: 0.25, bitrate: '192k', desc: '-14 LUFS · 4:1 compression · 192k AAC' },
+  instagram: { lufs: -14, ratio: 6.0,  knee: 5,  attack: 0.002, release: 0.20, bitrate: '256k', desc: '-14 LUFS · 6:1 compression · 256k AAC' },
+  flat:      { lufs: -16, ratio: 2.5,  knee: 12, attack: 0.005, release: 0.40, bitrate: '192k', desc: '-16 LUFS · 2.5:1 gentle compression · 192k AAC' },
+};
+
+// ─── UI helpers ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function setStatus(msg, isError = false) {
+  const el = $('export-status');
+  el.textContent = msg;
+  el.className = 'export-status' + (isError ? ' error' : '');
+}
+function setProgress(pct) {
+  $('progress-bar').style.display = pct === null ? 'none' : 'block';
+  if (pct !== null) $('progress-fill').style.width = pct + '%';
+}
+function checkReady() {
+  const ready = videoFile !== null;
+  $('btn-export').disabled = !ready;
+  if (ready) setStatus(audioFile ? 'Ready to export' : 'No music file — video audio only');
+}
+
+// ─── Drop zones ───────────────────────────────────────────────────────────────
+function setupDZ(dzId, inputId, accept, onFile) {
+  const dz = $(dzId), inp = $(inputId);
+  inp.addEventListener('change', e => { if (e.target.files[0]) onFile(e.target.files[0]); });
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f) onFile(f);
+  });
+}
+
+setupDZ('dz-video', 'file-video', 'video/*', f => {
+  videoFile = f;
+  $('video-sub').textContent = f.name;
+  const url = URL.createObjectURL(f);
+  const vid = $('preview-video');
+  vid.src = url;
+  $('preview-wrap').style.display = 'block';
+  // Wire Web Audio preview
+  setupPreviewAudio(vid);
+  checkReady();
+});
+
+setupDZ('dz-audio', 'file-audio', 'audio/*', f => {
+  audioFile = f;
+  $('audio-sub').textContent = f.name;
+  checkReady();
+  if (previewCtx) connectMusicPreview(f);
+});
+
+// ─── Preview audio (Web Audio for live mix monitoring) ────────────────────────
+let previewCtx = null, videoSrc = null, musicSrc = null, musicEl = null;
+let videoGain = null, musicGain = null;
+
+function setupPreviewAudio(videoEl) {
+  if (previewCtx) previewCtx.close();
+  previewCtx = new (window.AudioContext || window.webkitAudioContext)();
+  videoSrc = previewCtx.createMediaElementSource(videoEl);
+  videoGain = previewCtx.createGain();
+  videoGain.gain.value = $('slider-video').value / 100;
+  videoSrc.connect(videoGain).connect(previewCtx.destination);
+  if (audioFile) connectMusicPreview(audioFile);
+}
+
+function connectMusicPreview(file) {
+  if (!previewCtx) return;
+  if (musicEl) { musicEl.pause(); musicEl.src = ''; }
+  musicEl = new Audio();
+  musicEl.src = URL.createObjectURL(file);
+  musicEl.loop = true;
+  musicSrc = previewCtx.createMediaElementSource(musicEl);
+  musicGain = previewCtx.createGain();
+  musicGain.gain.value = $('slider-music').value / 100;
+  musicSrc.connect(musicGain).connect(previewCtx.destination);
+  // Sync playback with video
+  const vid = $('preview-video');
+  vid.addEventListener('play', () => { musicEl.currentTime = vid.currentTime; musicEl.play(); }, { passive: true });
+  vid.addEventListener('pause', () => musicEl.pause(), { passive: true });
+  vid.addEventListener('seeked', () => { musicEl.currentTime = vid.currentTime; }, { passive: true });
+}
+
+// ─── Mix sliders ──────────────────────────────────────────────────────────────
+$('slider-video').addEventListener('input', e => {
+  $('pct-video').textContent = e.target.value + '%';
+  if (videoGain) videoGain.gain.value = e.target.value / 100;
+});
+$('slider-music').addEventListener('input', e => {
+  $('pct-music').textContent = e.target.value + '%';
+  if (musicGain) musicGain.gain.value = e.target.value / 100;
+});
+
+// ─── Platform buttons ─────────────────────────────────────────────────────────
+document.querySelectorAll('.platform-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    platform = btn.dataset.platform;
+    $('platform-desc').textContent = PLATFORMS[platform].desc;
+  });
+});
+
+// ─── WAV encoder ──────────────────────────────────────────────────────────────
+function audioBufferToWAV(ab) {
+  const numCh = ab.numberOfChannels, sr = ab.sampleRate, len = ab.length;
+  const interleaved = new Int16Array(len * numCh);
+  for (let i = 0; i < len; i++)
+    for (let ch = 0; ch < numCh; ch++) {
+      const s = Math.max(-1, Math.min(1, ab.getChannelData(ch)[i]));
+      interleaved[i * numCh + ch] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    }
+  const wav = new ArrayBuffer(44 + interleaved.byteLength);
+  const dv = new DataView(wav);
+  const wStr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+  wStr(0, 'RIFF');
+  dv.setUint32(4, 36 + interleaved.byteLength, true);
+  wStr(8, 'WAVE');
+  wStr(12, 'fmt ');
+  dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true);
+  dv.setUint16(22, numCh, true);
+  dv.setUint32(24, sr, true);
+  dv.setUint32(28, sr * numCh * 2, true);
+  dv.setUint16(32, numCh * 2, true);
+  dv.setUint16(34, 16, true);
+  wStr(36, 'data');
+  dv.setUint32(40, interleaved.byteLength, true);
+  new Int16Array(wav, 44).set(interleaved);
+  return new Uint8Array(wav);
+}
+
+// ─── Mastering chain ──────────────────────────────────────────────────────────
+async function masterAudio(videoAudioBuffer, musicBuffer, vidGain, musGain, preset) {
+  const SR = 44100;
+  const dur = videoAudioBuffer.duration;
+  const offCtx = new OfflineAudioContext(2, Math.ceil(dur * SR), SR);
+
+  function makeSource(buf, gain) {
+    const src = offCtx.createBufferSource();
+    src.buffer = buf;
+    const g = offCtx.createGain();
+    g.gain.value = gain;
+    src.connect(g);
+    return { src, g };
+  }
+
+  // HPF — remove sub-rumble
+  const hpf = offCtx.createBiquadFilter();
+  hpf.type = 'highpass';
+  hpf.frequency.value = 80;
+  hpf.Q.value = 0.7;
+
+  // Low shelf — slight warmth
+  const lowShelf = offCtx.createBiquadFilter();
+  lowShelf.type = 'lowshelf';
+  lowShelf.frequency.value = 200;
+  lowShelf.gain.value = 1.5;
+
+  // Presence — 3-5kHz clarity
+  const presence = offCtx.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 3500;
+  presence.Q.value = 1.0;
+  presence.gain.value = 1.5;
+
+  // Compressor
+  const comp = offCtx.createDynamicsCompressor();
+  comp.threshold.value = -24;
+  comp.knee.value = preset.knee;
+  comp.ratio.value = preset.ratio;
+  comp.attack.value = preset.attack;
+  comp.release.value = preset.release;
+
+  // Chain
+  const chainStart = hpf;
+  hpf.connect(lowShelf);
+  lowShelf.connect(presence);
+  presence.connect(comp);
+  comp.connect(offCtx.destination);
+
+  // Mix in sources
+  const { src: vSrc, g: vG } = makeSource(videoAudioBuffer, vidGain);
+  vG.connect(chainStart);
+  vSrc.start(0);
+
+  if (musicBuffer) {
+    const { src: mSrc, g: mG } = makeSource(musicBuffer, musGain);
+    mG.connect(chainStart);
+    const loops = Math.ceil(dur / musicBuffer.duration);
+    for (let i = 0; i < loops; i++) mSrc.start ? (i === 0 ? mSrc.start(0) : null) : null;
+    // Simple: if music is shorter, loop it by creating multiple sources
+    for (let i = 1; i < loops; i++) {
+      const { src: ls, g: lg } = makeSource(musicBuffer, musGain);
+      lg.connect(chainStart);
+      ls.start(i * musicBuffer.duration);
+    }
+  }
+
+  const rendered = await offCtx.startRendering();
+
+  // LUFS normalization (RMS approximation)
+  const data = rendered.getChannelData(0);
+  let sum = 0;
+  for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+  const rms = Math.sqrt(sum / data.length);
+  const measuredLUFS = rms > 0 ? 20 * Math.log10(rms) : -100;
+  const gainLinear = Math.pow(10, (preset.lufs - measuredLUFS) / 20);
+
+  // Apply gain + true-peak limit
+  const outCtx = new OfflineAudioContext(rendered.numberOfChannels, rendered.length, SR);
+  const finalSrc = outCtx.createBufferSource();
+  finalSrc.buffer = rendered;
+  const finalGain = outCtx.createGain();
+  finalGain.gain.value = Math.min(gainLinear, 0.98);
+  finalSrc.connect(finalGain).connect(outCtx.destination);
+  finalSrc.start(0);
+  return await outCtx.startRendering();
+}
+
+// ─── FFmpeg load ──────────────────────────────────────────────────────────────
+async function ensureFFmpeg() {
+  if (ffmpegLoaded) return;
+  setStatus('Loading FFmpeg...');
+  setProgress(5);
+  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+  ff.on('progress', ({ progress }) => setProgress(5 + Math.round(progress * 60)));
+  await ff.load({
+    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
+  });
+  ffmpegLoaded = true;
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────────
+$('btn-export').addEventListener('click', async () => {
+  if (!videoFile) return;
+  const btn = $('btn-export');
+  const dlLink = $('dl-link');
+  btn.disabled = true;
+  dlLink.style.display = 'none';
+  setProgress(0);
+
+  try {
+    const preset = PLATFORMS[platform];
+
+    // 1. Load FFmpeg
+    await ensureFFmpeg();
+    setStatus('Reading files...');
+    setProgress(10);
+
+    // 2. Write video to FFmpeg FS
+    ff.on('progress', ({ progress }) => setProgress(10 + Math.round(progress * 30)));
+    await ff.writeFile('input.mp4', await fetchFile(videoFile));
+
+    // 3. Extract video audio as WAV
+    setStatus('Extracting video audio...');
+    setProgress(20);
+    await ff.exec(['-i', 'input.mp4', '-vn', '-acodec', 'pcm_s16le', '-ar', '44100', '-ac', '2', '-y', 'video_audio.wav']);
+    const videoWavData = await ff.readFile('video_audio.wav');
+
+    // 4. Decode audio in browser
+    setStatus('Decoding audio...');
+    setProgress(40);
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+    const videoAudioBuffer = await audioCtx.decodeAudioData(videoWavData.buffer.slice(0));
+
+    let musicBuffer = null;
+    if (audioFile) {
+      const musicRaw = await fetchFile(audioFile);
+      musicBuffer = await audioCtx.decodeAudioData(musicRaw.buffer.slice(0));
+    }
+    audioCtx.close();
+
+    // 5. Master
+    setStatus('Mastering audio...');
+    setProgress(55);
+    const vidPct = $('slider-video').value / 100;
+    const musPct = $('slider-music').value / 100;
+    const masteredBuffer = await masterAudio(videoAudioBuffer, musicBuffer, vidPct, musPct, preset);
+
+    // 6. Encode to WAV
+    setStatus('Encoding WAV...');
+    setProgress(70);
+    const wavBytes = audioBufferToWAV(masteredBuffer);
+
+    // 7. Mux with FFmpeg
+    setStatus('Muxing video + audio...');
+    setProgress(80);
+    await ff.writeFile('processed.wav', wavBytes);
+    ff.on('progress', ({ progress }) => setProgress(80 + Math.round(progress * 15)));
+    await ff.exec([
+      '-i', 'input.mp4',
+      '-i', 'processed.wav',
+      '-map', '0:v:0',
+      '-map', '1:a:0',
+      '-c:v', 'copy',
+      '-c:a', 'aac',
+      '-b:a', preset.bitrate,
+      '-shortest',
+      '-movflags', '+faststart',
+      '-y', 'output.mp4'
+    ]);
+
+    setStatus('Done!');
+    setProgress(100);
+
+    // 8. Download
+    const outData = await ff.readFile('output.mp4');
+    const blob = new Blob([outData.buffer], { type: 'video/mp4' });
+    const url = URL.createObjectURL(blob);
+    dlLink.href = url;
+    dlLink.download = `bct-mix-${platform}.mp4`;
+    dlLink.style.display = 'inline-block';
+
+    setTimeout(() => setProgress(null), 1200);
+
+  } catch (err) {
+    console.error(err);
+    setStatus('Error: ' + err.message, true);
+    setProgress(null);
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
